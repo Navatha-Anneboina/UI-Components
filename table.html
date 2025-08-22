@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DataTable Component</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8fafc;
+      padding: 20px;
+    }
+
+    .datatable {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .datatable th, .datatable td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .datatable th {
+      background: #f1f5f9;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .datatable tr:hover {
+      background: #f9fafb;
+    }
+
+    .empty-state, .loading-state {
+      padding: 20px;
+      text-align: center;
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #3b82f6;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <h2>📊 Student Data Table</h2>
+
+  <!-- Loading State -->
+  <div id="loading" class="loading-state">
+    <span class="spinner"></span> Loading data...
+  </div>
+
+  <!-- Empty State -->
+  <div id="empty" class="empty-state" style="display:none;">
+    No records found.
+  </div>
+
+  <!-- DataTable -->
+  <table id="datatable" class="datatable" style="display:none;">
+    <thead>
+      <tr>
+        <th><input type="checkbox" id="selectAll"></th>
+        <th data-sort="roll">Roll No</th>
+        <th data-sort="name">Name</th>
+        <th data-sort="email">Email</th>
+        <th data-sort="dept">Department</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+  <script>
+    const students = [
+      { roll: "101", name: "Alice", email: "alice@example.com", dept: "CSE" },
+      { roll: "102", name: "Bob", email: "bob@example.com", dept: "ECE" },
+      { roll: "103", name: "Charlie", email: "charlie@example.com", dept: "ME" }
+    ];
+
+    const tableBody = document.getElementById("tableBody");
+    const loading = document.getElementById("loading");
+    const empty = document.getElementById("empty");
+    const datatable = document.getElementById("datatable");
+    const selectAll = document.getElementById("selectAll");
+
+    // Simulate loading
+    setTimeout(() => {
+      loading.style.display = "none";
+      if (students.length === 0) {
+        empty.style.display = "block";
+      } else {
+        datatable.style.display = "table";
+        renderTable(students);
+      }
+    }, 1000);
+
+    function renderTable(data) {
+      tableBody.innerHTML = data.map(student => `
+        <tr>
+          <td><input type="checkbox" class="row-checkbox"></td>
+          <td>${student.roll}</td>
+          <td>${student.name}</td>
+          <td>${student.email}</td>
+          <td>${student.dept}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Select All Checkbox
+    selectAll.addEventListener("change", () => {
+      document.querySelectorAll(".row-checkbox").forEach(cb => cb.checked = selectAll.checked);
+    });
+
+    // Sorting
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.getAttribute("data-sort");
+        students.sort((a,b) => a[key].localeCompare(b[key]));
+        renderTable(students);
+      });
+    });
+  </script>
+</body>
+</html>
